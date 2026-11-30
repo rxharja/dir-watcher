@@ -84,7 +84,7 @@ FileStatus file_config_path_get(CanonicalPath *out, const char *config, int *cre
 
 void file_status_show(FileStatus s);
 
-FileStatus file_path_normalize(const char *s, char *out);
+FileStatus file_path_lexical_clean(const char *s, char *out);
 
 
 #endif // !FILE_H

@@ -164,6 +164,7 @@ static FileStatus file_relative_expand(const char *dir_path, char *out) {
 
 static FileStatus span_stack_cat(const SpanStack *stack, char *out) {
   char *slash = "/";
+  char *nul = "\0";
   char temp[PATH_MAX];
   size_t n = 0;
 
@@ -173,22 +174,24 @@ static FileStatus span_stack_cat(const SpanStack *stack, char *out) {
   }
 
   for (size_t i = 0; i < stack->len; i++) {
-    if (stack->stack[i].len == 0) continue;
+    if ((size_t)n >= PATH_MAX) return file_fail(FILE_ERR_PATH_TOO_LONG, NULL);
 
     memcpy(temp + n, slash, 1);
     n++;
 
     memcpy(temp + n, stack->stack[i].data, stack->stack[i].len);
     n += stack->stack[i].len;
-
-    if ((size_t)n >= PATH_MAX) return file_fail(FILE_ERR_PATH_TOO_LONG, NULL);
   }
+
+  // add null terminator
+  memcpy(temp + n, nul, 1);
+  n++;
 
   memcpy(out, temp, n);
   return file_ok();
 }
 
-FileStatus file_path_normalize(const char *s, char *out) {
+FileStatus file_path_lexical_clean(const char *s, char *out) {
   assert(s);
   assert(s[0] == '/');
 
@@ -203,11 +206,14 @@ FileStatus file_path_normalize(const char *s, char *out) {
 
     Span component = { .data = start, .len = end - start }; // contains "home"
 
-    if (component.len == 2 && strncmp(component.data, "..", component.len) == 0) {
-      span_stack_pop(&component_stack);
+    if (component.len == 0) { 
+      /* do nothing */ 
     }
     else if (component.len == 1 && strncmp(component.data,  ".", component.len) == 0) {
       /* do nothing */
+    }
+    else if (component.len == 2 && strncmp(component.data, "..", component.len) == 0) {
+      span_stack_pop(&component_stack);
     }
     else {
       span_stack_push(&component_stack, component);
@@ -249,8 +255,7 @@ FileStatus file_normalize(const char *dir_path, CanonicalPath *out) {
 
   size_t len = strlen(to_resolve);
   if (len >= sizeof(out->s)) return file_fail(FILE_ERR_PATH_TOO_LONG, dir_path);
-  memcpy(out, to_resolve, len + 1);
-  return file_ok();
+  return file_path_lexical_clean(to_resolve, out->s);
 }
 
 FileStatus file_dir_create(const CanonicalPath *dir_path) {

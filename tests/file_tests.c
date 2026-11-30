@@ -30,7 +30,7 @@ static void test_span_stack(void) {
 
 static void test_file_path_normalize_expected(const char *s, const char *expected) {
   char s_buf[PATH_MAX];
-  file_path_normalize(s, s_buf);
+  file_path_lexical_clean(s, s_buf);
   assert(strcmp(s_buf, expected) == 0);
 }
 static void test_file_path_normalize(void) {
