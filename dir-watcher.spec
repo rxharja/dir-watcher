@@ -25,7 +25,7 @@ a filename, extension, or directory name.
 
 
 %install
-%make_install PREFIX=%{_prefix} UNITDIR=%{_userunitdir}
+%make_install PREFIX=%{_prefix} UNITDIR=%{_userunitdir} PRESETDIR=%{_userpresetdir}
 
 
 %check
@@ -36,6 +36,7 @@ make test
 %license LICENSE.md
 %{_bindir}/dir-watcher
 %{_userunitdir}/dir-watcher.service
+%{_userpresetdir}/90-dir-watcher.preset
 
 
 %post

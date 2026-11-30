@@ -28,6 +28,7 @@ TEST_OBJS     := $(filter-out $(BUILD_DIR)/main.o, $(OBJS))
 
 PREFIX        ?= /usr/local
 UNITDIR       ?= $(PREFIX)/lib/systemd/user
+PRESETDIR     ?= $(PREFIX)/lib/systemd/user-preset
 
 all: dir-watcher
 
@@ -71,6 +72,7 @@ rpm: archive
 install:
 	@install -Dm755 $(BUILD_DIR)/dir-watcher $(DESTDIR)$(PREFIX)/bin/dir-watcher
 	@install -Dm644 systemd/dir-watcher.service $(DESTDIR)$(UNITDIR)/dir-watcher.service
+	@install -Dm644 systemd/90-dir-watcher.preset $(DESTDIR)$(PRESETDIR)/90-dir-watcher.preset
 
 clean:
 	rm -rf build dist dir-watcher
