@@ -4,6 +4,7 @@
 #include <linux/limits.h>
 #include <stddef.h>
 #include <sys/types.h>
+#include <stdbool.h>
 
 // ensures the path is absolute 
 typedef struct { char s[PATH_MAX]; } CanonicalPath;
@@ -80,7 +81,7 @@ FileStatus file_path_cat(const char *part1, const char *part2, char* out);
 __attribute__((warn_unused_result))
 FileStatus file_name_cat(const char *part1, const char *part2, char* out);
 
-FileStatus file_config_path_get(CanonicalPath *out, const char *config, int *created);
+FileStatus file_config_path_get(CanonicalPath *out, const char *config, bool *created);
 
 void file_status_show(FileStatus s);
 

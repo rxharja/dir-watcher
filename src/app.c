@@ -9,6 +9,7 @@
 #include <fnmatch.h>
 #include <linux/limits.h>
 #include <signal.h>
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -191,13 +192,14 @@ void app_destroy(AppCtx *app) {
   app_handles_close(&app->handles);
 }
 
-AppStatus app_setup(AppCtx *app, int *created) {
+AppStatus app_setup(AppCtx *app, bool *created) {
   assert(app);
 
   app_handles_reset(&app->handles);
   CanonicalPath config_path = {0};
   AppStatus status = app_status_from_file(file_config_path_get(&config_path, default_config, created));
-  if (status.kind == APP_OK && created) {
+
+  if (status.kind == APP_OK && *created) {
     log_info("Config created at %s. Edit the config and run again", config_path.s);
     return status;
   }

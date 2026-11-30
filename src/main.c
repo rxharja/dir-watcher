@@ -26,7 +26,7 @@ int main(void) {
   ssize_t signal_size;
 
   struct pollfd *fds = NULL;
-  int created = 0;
+  bool created = false;
   AppStatus res = app_setup(&app, &created);
   if (res.kind != APP_OK) goto fail;
   if (res.kind == APP_OK && created) { app_destroy(&app); exit(0); }

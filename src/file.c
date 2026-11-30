@@ -14,6 +14,7 @@
 #include <sys/stat.h>
 #include <pwd.h>
 #include "lib.h"
+#include <stdbool.h>
 
 static FileStatus file_ok(void) {
   return (FileStatus) { .kind = FILE_OK };
@@ -365,11 +366,11 @@ FileStatus file_config_write(CanonicalPath *path, const char *config, const size
   return file_ok();
 }
 
-FileStatus file_config_path_get(CanonicalPath *out, const char *config, int *created) {
+FileStatus file_config_path_get(CanonicalPath *out, const char *config, bool *created) {
   assert(out);
   assert(config);
 
-  CanonicalPath config_dir;
+  CanonicalPath config_dir = {0};
   FileStatus status = file_config_dir_get(&config_dir);
   if (status.kind == FILE_OK) status = file_path_cat(config_dir.s, "config.toml", out->s);
   if (status.kind == FILE_OK) status = file_config_assert_exists(out);
