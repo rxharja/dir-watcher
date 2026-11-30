@@ -14,7 +14,23 @@ a file unless a rule tells it to.
 
 ### Fedora (RPM)
 
-<!-- TODO: replace with COPR instructions once the repo exists -->
+Packages for Fedora are in the
+[rxharja/dir-watcher](https://copr.fedorainfracloud.org/coprs/rxharja/dir-watcher/)
+COPR repository.
+
+1. Enable the repository:
+   ```sh
+   sudo dnf copr enable rxharja/dir-watcher
+   ```
+2. Install the package:
+   ```sh
+   sudo dnf install dir-watcher
+   ```
+3. Do the steps in [First run](#first-run).
+
+**NOTE:** `dnf upgrade` installs new versions from the repository.
+
+To build the RPM yourself:
 
 1. Get the source code. Refer to [Build from source](#build-from-source), steps 1 and 2.
 2. Build the RPM:
@@ -30,6 +46,7 @@ The package installs these files:
 
 - `/usr/bin/dir-watcher`
 - `/usr/lib/systemd/user/dir-watcher.service` (a user service, disabled by default)
+- `/usr/lib/systemd/user-preset/90-dir-watcher.preset` (keeps the service disabled on install)
 
 ### Build from source
 
