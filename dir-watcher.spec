@@ -32,5 +32,5 @@ A Unix utility for watching a directory and applying rules that match a filename
 %{_datadir}/dir-watcher/
 
 %changelog
-* Wed Nov 25 2026 Redon Xharja <redon.xharja@solvusglobal.com> -0.1.0-1
+* Wed Nov 25 2026 Redon Xharja <redon.xharja@solvusglobal.com> - 0.1.0-1
 - Initial package
