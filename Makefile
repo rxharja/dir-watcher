@@ -1,15 +1,14 @@
 CC            := gcc
 CFLAGS_LOCAL  := -std=gnu99 -Wall -Wextra -Wswitch-enum 
 CFLAGS_VENDOR := -std=c17 -g
-CFLAGS        += $(CFLAGS_LOCAL)
+
 BUILD         ?= release
 
 ifeq ($(BUILD),release)
-	CFLAGS        += -O2 
-	CFLAGS_VENDOR += -O2 
+	CFLAGS_MODE   := -O2 
 	BUILD_DIR     := build/release
 else
-	CFLAGS        += -g -fsanitize=address,undefined
+	CFLAGS_MODE   := -g -fsanitize=address,undefined
 	BUILD_DIR     := build/debug
 endif
 
@@ -32,23 +31,23 @@ PREFIX        ?= /usr/local
 all: dir-watcher
 
 dir-watcher: $(OBJS) $(VENDOR_OBJS)
-	$(CC) $(CFLAGS) $(LDFLAGS) -o $(BUILD_DIR)/$@ $^
+	$(CC) $(CFLAGS_LOCAL) $(CFLAGS_MODE) $(CFLAGS) $(LDFLAGS) -o $(BUILD_DIR)/$@ $^
 	@ln -s -f $(BUILD_DIR)/$@ $@
 
 $(BUILD_DIR)/%.o: src/%.c 
 	@mkdir -p $(@D)
-	$(CC) $(CPPFLAGS) $(DEPFLAGS) $(CFLAGS) -o $@ -c $<
+	$(CC) $(CPPFLAGS) $(DEPFLAGS) $(CFLAGS_LOCAL) $(CFLAGS_MODE) $(CFLAGS) -o $@ -c $<
 
 $(BUILD_DIR)/vendor/%.o: vendor/%.c 
 	@mkdir -p $(@D)
-	$(CC) $(DEPFLAGS) $(CFLAGS_VENDOR) -o $@ -c $<
+	$(CC) $(DEPFLAGS) $(CFLAGS_VENDOR) $(CFLAGS_MODE) $(CFLAGS) -o $@ -c $<
 
 # if I ever have to change the tomlc17 header and have its
 # updates be caught by make
 $(OBJS): $(wildcard vendor/tomlc17/src/*.h)
 
 test: $(TESTS) $(TEST_OBJS) $(VENDOR_OBJS)
-	$(CC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) -o $(BUILD_DIR)/$@ $^
+	$(CC) $(CFLAGS_LOCAL) $(CFLAGS_MODE) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) -o $(BUILD_DIR)/$@ $^
 	@echo ""
 	@echo "RUNNING TESTS with $(BUILD_DIR)/$@: "
 	@$(BUILD_DIR)/$@
