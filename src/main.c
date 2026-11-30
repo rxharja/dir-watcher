@@ -51,8 +51,8 @@ int main(void) {
     fds[2 + i].events = POLLIN; // can call read
   }
 
-  printf("Press Ctrl+C to terminate.\n");
-  printf("Listening for events.\n");
+  if (isatty(STDERR_FILENO)) log_info("Press Ctrl+C to terminate.");
+  log_info("Listening for events.");
 
   while (1) {
     poll_num = poll(fds, nfds, -1);
@@ -93,7 +93,7 @@ int main(void) {
     }
   }
 
-  printf("Listening for events stopped.\n");
+  log_info("Listening for events stopped.");
   app_destroy(&app);
   if (fds) free(fds);
   exit(EXIT_SUCCESS);
