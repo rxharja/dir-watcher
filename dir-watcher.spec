@@ -33,6 +33,7 @@ make test
 
 
 %files
+%doc README.md
 %license LICENSE.md
 %{_bindir}/dir-watcher
 %{_userunitdir}/dir-watcher.service
