@@ -28,23 +28,16 @@ static void test_span_stack(void) {
   printf("----------test_span_stack: SUCCESS----------\n");
 }
 
+static void test_file_path_normalize_expected(const char *s, const char *expected) {
+  char s_buf[PATH_MAX];
+  file_path_normalize(s, s_buf);
+  assert(strcmp(s_buf, expected) == 0);
+}
 static void test_file_path_normalize(void) {
-  char out_buf[PATH_MAX];
-
-  const char *s1 = "/home/user//./docs/../pics";
-  const char *s1_expected = "/home/user/pics";
-
-  const char *s2 = "/..";
-  const char *s2_expected = "/";
-
-  file_path_normalize(s1, out_buf);
-  printf("%s\n", out_buf);
-  assert(strcmp(out_buf, s1_expected) == 0);
-
-  file_path_normalize(s2, out_buf);
-  printf("%s\n", out_buf);
-  assert(strcmp(out_buf, s2_expected) == 0);
-
+  test_file_path_normalize_expected("/home//user/.docs/../pics", "/home/user/pics");
+  test_file_path_normalize_expected("/..", "/");
+  test_file_path_normalize_expected("/../home", "/home");
+  test_file_path_normalize_expected("/../home/../", "/");
   printf("----------test_file_path_normalize: SUCCESS----------\n");
 }
 
