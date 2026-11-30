@@ -9,6 +9,7 @@ Source0:        https://github.com/rxharja/dir-watcher/releases/download/0.1.0/d
 
 BuildRequires:  make
 BuildRequires:  gcc
+BuildRequires:  systemd-rpm-macros
 
 %description
 A Unix utility for watching a directory and applying rules that match
@@ -24,7 +25,7 @@ a filename, extension, or directory name.
 
 
 %install
-%make_install PREFIX=%{_prefix}
+%make_install PREFIX=%{_prefix} UNITDIR=%{_userunitdir}
 
 
 %check
@@ -34,6 +35,16 @@ make test
 %files
 %license LICENSE.md
 %{_bindir}/dir-watcher
+%{_userunitdir}/dir-watcher.service
+
+
+%post
+%systemd_user_post dir-watcher.service
+
+
+%preun
+%systemd_user_preun dir-watcher.service
+
 
 %changelog
 * Wed Nov 25 2026 Redon Xharja <redon.xharja@solvusglobal.com> - 0.1.0-1

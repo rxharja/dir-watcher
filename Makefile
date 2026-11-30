@@ -23,10 +23,11 @@ VENDOR_SRCS   := $(wildcard vendor/tomlc17/src/*.c)
 VENDOR_OBJS   := $(VENDOR_SRCS:vendor/%.c=$(BUILD_DIR)/vendor/%.o)
 VENDOR_DEPS   := $(VENDOR_OBJS:.o=.d)
 
-TESTS          := $(wildcard tests/*.c)
-TEST_OBJS      := $(filter-out $(BUILD_DIR)/main.o, $(OBJS))
+TESTS         := $(wildcard tests/*.c)
+TEST_OBJS     := $(filter-out $(BUILD_DIR)/main.o, $(OBJS))
 
 PREFIX        ?= /usr/local
+UNITDIR       ?= $(PREFIX)/lib/systemd/user
 
 all: dir-watcher
 
@@ -69,6 +70,7 @@ rpm: archive
 
 install:
 	@install -Dm755 $(BUILD_DIR)/dir-watcher $(DESTDIR)$(PREFIX)/bin/dir-watcher
+	@install -Dm644 systemd/dir-watcher.service $(DESTDIR)$(UNITDIR)/dir-watcher.service
 
 clean:
 	rm -rf build dist dir-watcher
