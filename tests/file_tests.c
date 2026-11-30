@@ -1,8 +1,8 @@
 #include "file.h"
 #include "lib.h"
+#include "log.h"
 #include <assert.h>
 #include <linux/limits.h>
-#include <stdio.h>
 #include <string.h>
 
 static void test_span_stack(void) {
@@ -25,7 +25,7 @@ static void test_span_stack(void) {
   span_stack_pop(&stack);
   assert(stack.len == 0);
 
-  printf("----------test_span_stack: SUCCESS----------\n");
+  log_info("----------test_span_stack: SUCCESS----------");
 }
 
 static void test_file_path_normalize_expected(const char *s, const char *expected) {
@@ -38,7 +38,7 @@ static void test_file_path_normalize(void) {
   test_file_path_normalize_expected("/..", "/");
   test_file_path_normalize_expected("/../home", "/home");
   test_file_path_normalize_expected("/../home/../", "/");
-  printf("----------test_file_path_normalize: SUCCESS----------\n");
+  log_info("----------test_file_path_normalize: SUCCESS----------");
 }
 
 int main(void) {
