@@ -1,0 +1,9 @@
+[Unit]
+Description=Unix rule-based directory watching utility
+
+[Service]
+ExecStart=/usr/bin/dir-watcher
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
