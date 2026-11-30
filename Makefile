@@ -54,20 +54,25 @@ test: $(TESTS) $(TEST_OBJS) $(VENDOR_OBJS)
 
 archive:
 	@test -n "$(VERSION)" || { echo "VERSION is not set" >&2; exit 1; }
-	@mkdir -p build
-	@git archive --prefix=dir-watcher-$(VERSION)/ -o dir-watcher-$(VERSION).tar $(VERSION) 
+	@test "$$(git rev-parse --verify -q '$(VERSION)^{commit}')" = "$$(git rev-parse HEAD)" \
+		|| { echo "tag $(VERSION) is missing or not on HEAD (git tag -fa $(VERSION))" >&2; exit 1; }
+	@mkdir -p $(CURDIR)/dist
+	@git archive --prefix=dir-watcher-$(VERSION)/ -o dist/dir-watcher-$(VERSION).tar $(VERSION) 
 	@git -C vendor/tomlc17 archive --prefix=dir-watcher-$(VERSION)/vendor/tomlc17/ \
-		-o $(CURDIR)/build/tomlc17.tar $$(git rev-parse $(VERSION):vendor/tomlc17)
-	@tar --concatenate --file=dir-watcher-$(VERSION).tar build/tomlc17.tar
-	@rm build/tomlc17.tar
-	@gzip -f dir-watcher-$(VERSION).tar
+		-o $(CURDIR)/dist/tomlc17.tar $$(git rev-parse $(VERSION):vendor/tomlc17)
+	@tar --concatenate --file=dist/dir-watcher-$(VERSION).tar dist/tomlc17.tar
+	@rm dist/tomlc17.tar
+	@gzip -f dist/dir-watcher-$(VERSION).tar
+
+rpm: archive
+	@rpmbuild -ta --define "_topdir $(CURDIR)/dist" dist/dir-watcher-$(VERSION).tar.gz
 
 install:
 	@install -Dm755 $(BUILD_DIR)/dir-watcher $(DESTDIR)$(PREFIX)/bin/dir-watcher
 
 clean:
-	rm -rf build dir-watcher dir-watcher-*.tar*
+	rm -rf build dist dir-watcher
 
-.PHONY: all clean archive install test
+.PHONY: all clean archive rpm install test
 
 -include $(DEPS) $(VENDOR_DEPS)

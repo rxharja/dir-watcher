@@ -1,5 +1,6 @@
 dir-watcher
 build/
+dist/
 *.o
 *.tar
 *.tar.gz

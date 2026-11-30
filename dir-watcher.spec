@@ -11,7 +11,8 @@ BuildRequires:  make
 BuildRequires:  gcc
 
 %description
-A Unix utility for watching a directory and applying rules that match a filename, extension, or dirname.
+A Unix utility for watching a directory and applying rules that match
+a filename, extension, or directory name.
 
 
 %prep
@@ -24,6 +25,10 @@ A Unix utility for watching a directory and applying rules that match a filename
 
 %install
 %make_install PREFIX=%{_prefix}
+
+
+%check
+make test
 
 
 %files
