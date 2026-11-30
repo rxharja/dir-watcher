@@ -13,6 +13,7 @@
 #include <stdlib.h>
 #include <sys/stat.h>
 #include <pwd.h>
+#include "lib.h"
 
 static FileStatus file_ok(void) {
   return (FileStatus) { .kind = FILE_OK };
@@ -161,7 +162,65 @@ static FileStatus file_relative_expand(const char *dir_path, char *out) {
   return err;
 }
 
-__attribute__((warn_unused_result))
+static FileStatus span_stack_cat(const SpanStack *stack, char *out) {
+  char *slash = "/";
+  char temp[PATH_MAX];
+  size_t n = 0;
+
+  if (stack->len == 0) {
+    sprintf(out, "/");
+    return file_ok();
+  }
+
+  for (size_t i = 0; i < stack->len; i++) {
+    if (stack->stack[i].len == 0) continue;
+
+    memcpy(temp + n, slash, 1);
+    n++;
+
+    memcpy(temp + n, stack->stack[i].data, stack->stack[i].len);
+    n += stack->stack[i].len;
+
+    if ((size_t)n >= PATH_MAX) return file_fail(FILE_ERR_PATH_TOO_LONG, NULL);
+  }
+
+  memcpy(out, temp, n);
+  return file_ok();
+}
+
+FileStatus file_path_normalize(const char *s, char *out) {
+  assert(s);
+  assert(s[0] == '/');
+
+  SpanStack component_stack = {0};
+
+  const char *p = s;
+  const char *start = strchr(p , '/') + 1; // /home/user -> /h
+
+  while (start && *start != '\0') {
+    const char *end = strchr(start, '/'); // /home/user -> /home/
+    if (!end) end = strchr(start, '\0');
+
+    Span component = { .data = start, .len = end - start }; // contains "home"
+
+    if (component.len == 2 && strncmp(component.data, "..", component.len) == 0) {
+      span_stack_pop(&component_stack);
+    }
+    else if (component.len == 1 && strncmp(component.data,  ".", component.len) == 0) {
+      /* do nothing */
+    }
+    else {
+      span_stack_push(&component_stack, component);
+    }
+
+    if (*end == '\0') break;
+    else start = end + 1;
+  }
+
+  return span_stack_cat(&component_stack, out);
+}
+
+
 FileStatus file_normalize(const char *dir_path, CanonicalPath *out) {
   assert(dir_path && out);
 
@@ -172,7 +231,7 @@ FileStatus file_normalize(const char *dir_path, CanonicalPath *out) {
   const char *to_resolve = dir_path;
 
   if (dir_path[0] == '/') {/* Nothing to do */ }
-  if (dir_path[0] == '~') {
+  else if (dir_path[0] == '~') {
     err = file_tilde_expand(dir_path, path_raw);
     to_resolve = path_raw;
   } 
@@ -192,18 +251,6 @@ FileStatus file_normalize(const char *dir_path, CanonicalPath *out) {
   if (len >= sizeof(out->s)) return file_fail(FILE_ERR_PATH_TOO_LONG, dir_path);
   memcpy(out, to_resolve, len + 1);
   return file_ok();
-}
-
-void file_path_slash_collapse(char *s) {
-  assert(s);
-
-  size_t write = 0;
-  for(size_t read = 0; s[read] != '\0'; read++) {
-    if (s[read] == '/' && write > 0 && s[write - 1] == '/') continue;
-    s[write++] = s[read];
-  }
-
-  s[write] = '\0';
 }
 
 FileStatus file_dir_create(const CanonicalPath *dir_path) {

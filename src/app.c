@@ -248,7 +248,9 @@ AppStatus app_file_move_with_replace(DirHandle *origin, DirHandle *dest, const c
 }
 
 void app_watches_log(const Config *cfg) {
-  assert(cfg && cfg->watches);
+  assert(cfg);
+  assert(cfg->watches);
+  assert(cfg->watch_count > 0);
 
   if (cfg->dry_run) log_warn("dry run: no files will be changed");
   for (size_t i = 0; i < cfg->watch_count; i++) {
