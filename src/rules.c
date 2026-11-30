@@ -56,7 +56,7 @@ static ConfigStatus config_get(const toml_datum_t datum, const char *key, const 
   return err;
 }
 
-static ConfigStatus config_get_int(toml_datum_t table, const char *key, uint64_t *out) {
+static ConfigStatus config_get_int(toml_datum_t table, const char *key, int64_t *out) {
   toml_datum_t val;
   ConfigStatus status = config_get(table, key, TOML_INT64, &val);
   if (status.kind != CONFIG_OK) return status;
@@ -64,16 +64,24 @@ static ConfigStatus config_get_int(toml_datum_t table, const char *key, uint64_t
   return config_status_ok();
 }
 
-static ConfigStatus config_get_int_or(toml_datum_t table, const char *key, uint64_t *out, int or) {
-  toml_datum_t val;
-  ConfigStatus status = config_get(table, key, TOML_INT64, &val);
-  if (status.kind != CONFIG_OK && status.kind != CONFIG_MISSING) return status;
-  if (status.kind == CONFIG_MISSING) *out = or;
-  else *out = val.u.int64;
+static ConfigStatus config_get_uint(toml_datum_t table, const char *key, uint64_t *out) {
+  int64_t val = 0;
+  ConfigStatus err = config_get_int(table, key, &val);
+  if (err.kind != CONFIG_OK) return err;
+  if (val < 0) return config_status_failf(CONFIG_INVALID_VAL, key, "must be greater than 0");
+  *out = val;
   return config_status_ok();
 }
 
-static ConfigStatus config_get_bool_or(toml_datum_t table, const char *key, int *out, int or) {
+static ConfigStatus config_get_uint_or(toml_datum_t table, const char *key, uint64_t *out, uint64_t or) {
+  uint64_t val = 0;
+  ConfigStatus err = config_get_uint(table, key, &val);
+  if (err.kind != CONFIG_OK && err.kind != CONFIG_MISSING) return err;
+  *out = err.kind == CONFIG_MISSING ? or : val;
+  return config_status_ok();
+}
+
+static ConfigStatus config_get_bool_or(toml_datum_t table, const char *key, bool *out, bool or) {
   toml_datum_t val;
   ConfigStatus status = config_get(table, key, TOML_BOOLEAN, &val);
   if (status.kind != CONFIG_OK && status.kind != CONFIG_MISSING) return status;
@@ -180,30 +188,30 @@ static Rule *config_rule_match(const Config *cfg, size_t start, size_t count, co
   return NULL;
 }
 
-static int config_exclude(const Config *cfg, const size_t start, const size_t count, const char *fname) {
+static bool config_exclude(const Config *cfg, const size_t start, const size_t count, const char *fname) {
   assert(cfg && fname);
   for (size_t i = start; i < start + count; i++) {
-    if (fnmatch(cfg->patterns[i], fname, 0) == 0) return 0;
+    if (fnmatch(cfg->patterns[i], fname, 0) == 0) return true;
   }
 
-  return 1;
+  return false;
 }
 
 const Rule *config_watch_rule_match(const Config *cfg, const Watch *w, const char *fname) {
   assert(cfg && w && fname);
   // global exclude check
-  if (config_exclude(cfg, 0, cfg->exclude_count, fname) == 0) return NULL;
+  if (config_exclude(cfg, 0, cfg->exclude_count, fname)) return NULL;
 
   // scoped watch exclude check
-  if (config_exclude(cfg, w->exclude_start, w->exclude_count, fname) == 0) return NULL;
+  if (config_exclude(cfg, w->exclude_start, w->exclude_count, fname)) return NULL;
 
   // retrieve a matched rule from a watch and if it is not excluded, return it
   Rule *r = config_rule_match(cfg, w->rule_start, w->rule_count, fname);
-  if (r && config_exclude(cfg, r->exclude_start, r->exclude_count, fname) != 0) return r; 
+  if (r && !config_exclude(cfg, r->exclude_start, r->exclude_count, fname)) return r; 
 
   // retrieve a matched rule from the global rules and if it is not excluded, return it
   r = config_rule_match(cfg, 0, cfg->global_rule_count, fname);
-  if (r && config_exclude(cfg, r->exclude_start, r->exclude_count, fname) != 0) return r; 
+  if (r && !config_exclude(cfg, r->exclude_start, r->exclude_count, fname)) return r; 
 
   return NULL;
 }
@@ -391,7 +399,7 @@ static ConfigStatus config_watches_parse(Config *cfg, toml_datum_t watches) {
     if (status.kind == CONFIG_OK) watch.rule_count = cfg->total_rule_count - watch.rule_start;
     if (status.kind == CONFIG_OK) status = config_get_string(table,  CONFIG_WATCH_PATH, &path);
     if (status.kind == CONFIG_OK) status = config_path_intern(cfg, CONFIG_WATCH_PATH, path, &watch.path_idx);
-    if (status.kind == CONFIG_OK) status = config_get_int_or(table, CONFIG_WATCH_SETTLE_SEC, &watch.settle_sec, 2);
+    if (status.kind == CONFIG_OK) status = config_get_uint_or(table, CONFIG_WATCH_SETTLE_SEC, &watch.settle_sec, 2);
     if (status.kind == CONFIG_OK) watch.exclude_start = cfg->pattern_count;
     if (status.kind == CONFIG_OK) status = config_exclude_parse(table, cfg, &watch.exclude_count);
     if (status.kind == CONFIG_OK) status = config_watch_append(cfg, &watch);
@@ -407,7 +415,7 @@ static ConfigStatus config_parse(Config *cfg, const toml_result_t *result) {
   assert(result->ok);
 
   toml_datum_t rules, watches;
-  ConfigStatus err = config_get_int(result->toptab, CONFIG_VERSION, &cfg->version); 
+  ConfigStatus err = config_get_uint(result->toptab, CONFIG_VERSION, &cfg->version); 
   if (err.kind == CONFIG_OK) err = config_get_bool_or(result->toptab, CONFIG_DRY_RUN, &cfg->dry_run, 0); 
   if (err.kind == CONFIG_OK) err = config_exclude_parse(result->toptab, cfg, &cfg->exclude_count);
   if (err.kind == CONFIG_OK) err = config_get(result->toptab, CONFIG_RULE, TOML_ARRAY, &rules); 

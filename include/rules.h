@@ -49,7 +49,7 @@ typedef struct {
 
 typedef struct {
   uint64_t version;
-  int dry_run;
+  bool dry_run;
 
   size_t path_count;
   CanonicalPath *paths; 

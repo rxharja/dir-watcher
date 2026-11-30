@@ -304,7 +304,7 @@ FileStatus file_dir_stat(const int dir_fd, dev_t *st_dev) {
 }
 
 
-FileStatus file_move(const DirHandle *origin, const DirHandle* destination, const char *og_name, const char *new_name, int replace) {
+FileStatus file_move(const DirHandle *origin, const DirHandle* destination, const char *og_name, const char *new_name, bool replace) {
   errno = 0;
   int res = renameat2(origin->fd, og_name, destination->fd, new_name, replace ? 0 : RENAME_NOREPLACE);
   if (errno == EEXIST) return file_fail(FILE_ERR_EXISTS, og_name);

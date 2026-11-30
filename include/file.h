@@ -64,7 +64,7 @@ FileStatus file_dir_open(const CanonicalPath *dir_path, int *dir_fd);
 __attribute__((warn_unused_result))
 FileStatus file_dir_stat(const int dir_fd, dev_t *st_dev);
 
-FileStatus file_move(const DirHandle *origin, const DirHandle* destination, const char *og_name, const char *new_name, int replace);
+FileStatus file_move(const DirHandle *origin, const DirHandle* destination, const char *og_name, const char *new_name, bool replace);
 
 __attribute__((warn_unused_result))
 FileStatus file_delete(const DirHandle *origin, const char *fname);

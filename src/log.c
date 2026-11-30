@@ -3,6 +3,7 @@
 #include <assert.h>
 #include <errno.h>
 #include <stdarg.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -10,7 +11,7 @@
 #include <unistd.h>
 
 LogLevel log_threshold = LOG_LEVEL_INFO;
-static int log_to_journal = 0;
+static bool log_to_journal = false;
 
 static const char *const level_names[] = {
   [LOG_LEVEL_ERROR] = "ERROR",
