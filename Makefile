@@ -48,8 +48,10 @@ $(BUILD_DIR)/vendor/%.o: vendor/%.c
 $(OBJS): $(wildcard vendor/tomlc17/src/*.h)
 
 test: $(TESTS) $(TEST_OBJS) $(VENDOR_OBJS)
-	$(CC) $(CFLAGS) $(CPPFLAGS) $(LDLFLAGS) -o $(BUILD_DIR)/$@ $^
-	$(BUILD_DIR)/$@
+	$(CC) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS) -o $(BUILD_DIR)/$@ $^
+	@echo ""
+	@echo "RUNNING TESTS with $(BUILD_DIR)/$@: "
+	@$(BUILD_DIR)/$@
 
 archive:
 	@test -n "$(VERSION)" || { echo "VERSION is not set" >&2; exit 1; }
